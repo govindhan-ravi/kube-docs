@@ -1,0 +1,38 @@
+# Deployment Manifest Example
+# Creates a deployment with 5 NGINX replicas
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  creationTimestamp: null
+  labels:
+    app: nginx
+    tier: backend
+    env: dev
+  name: nginx
+spec:
+  replicas: 5              # Run 5 identical pods
+  selector:
+    matchLabels:
+      app: nginx           # Find pods with this label
+  strategy: {}
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app: nginx
+    spec:
+      containers:
+        - image: nginx:1.7.9   # Specific version
+          name: nginx
+          ports:
+            - containerPort: 80
+          resources: {}
+status: {}
+
+# Usage:
+# kubectl apply -f deployment.yml
+# kubectl get deployments
+# kubectl get pods
+# kubectl scale deployment nginx --replicas=3
+# kubectl delete deployment nginx

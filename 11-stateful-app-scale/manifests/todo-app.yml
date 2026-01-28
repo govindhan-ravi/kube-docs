@@ -1,0 +1,97 @@
+# Complete Todo App Deployment
+# API Service + Web Service
+
+---
+# API Service (ClusterIP - internal access)
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: todo-api
+  name: todo-api
+spec:
+  ports:
+    - port: 80
+      protocol: TCP
+      targetPort: 80
+  selector:
+    app: todo-api
+  type: ClusterIP
+
+---
+# API Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: todo-api
+  name: todo-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: todo-api
+  template:
+    metadata:
+      labels:
+        app: todo-api
+    spec:
+      containers:
+        - image: ericgregory/todo-api:latest
+          name: todo-api
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: secrets
+              mountPath: "usr/src/app/secrets"
+      volumes:
+        - name: secrets
+          secret:
+            secretName: mysqlpwd
+            defaultMode: 0400
+
+---
+# Web Service (LoadBalancer - external access)
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: todo-web
+  name: todo-web
+spec:
+  ports:
+    - port: 80
+      protocol: TCP
+      targetPort: 80
+  selector:
+    app: todo-web
+  type: LoadBalancer
+
+---
+# Web Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: todo-web
+  name: todo-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: todo-web
+  template:
+    metadata:
+      labels:
+        app: todo-web
+    spec:
+      containers:
+        - image: ericgregory/todo-web:latest
+          name: todo-web
+          ports:
+            - containerPort: 80
+
+# Usage:
+# kubectl apply -f todo-app.yml
+# minikube tunnel
+# minikube service todo-web --url

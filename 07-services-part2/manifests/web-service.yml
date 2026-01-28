@@ -1,0 +1,24 @@
+# LoadBalancer Service for Web Frontend (External Access)
+# Frontend service accessible from outside the cluster
+
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: randomreads-web
+    env: dev
+    tier: frontend
+  name: randomreads-web
+spec:
+  ports:
+    - port: 80
+      protocol: TCP
+      targetPort: 80
+  selector:
+    app: randomreads-web
+  type: LoadBalancer
+
+# Usage:
+# kubectl apply -f web-service.yml
+# minikube tunnel randomreads-web
+# kubectl get services -l tier=frontend

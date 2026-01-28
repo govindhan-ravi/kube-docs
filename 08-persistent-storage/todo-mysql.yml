@@ -1,0 +1,41 @@
+# MySQL Deployment with Persistent Storage
+# Demonstrates volume mounts and persistent data
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: todo-mysql
+  name: todo-mysql
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: todo-mysql
+  template:
+    metadata:
+      labels:
+        app: todo-mysql
+    spec:
+      volumes:
+        - name: todo-volume
+          persistentVolumeClaim:
+            claimName: tododb-claim      # Reference to PVC
+      containers:
+        - image: mysql:8
+          name: todo-mysql
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              value: "octoberfest"       # ⚠️ NOT secure! Use Secrets instead
+            - name: MYSQL_DATABASE
+              value: "todo_db"
+          volumeMounts:
+            - mountPath: "/var/lib/mysql"  # Where MySQL stores data
+              name: todo-volume
+
+# Usage:
+# kubectl apply -f todo-mysql.yml
+# kubectl get pods
+# kubectl exec --stdin --tty <pod-name> -- /bin/bash

@@ -1,0 +1,35 @@
+# MySQL InnoDBCluster - Custom Resource
+# Requires MySQL Operator to be installed first
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: mysqlpwd
+data:
+  rootHost: JQ==                    # %
+  rootPassword: b2N0b2JlcmZlc3Q=    # octoberfest
+  rootUser: cm9vdA==                # root
+
+---
+apiVersion: mysql.oracle.com/v2
+kind: InnoDBCluster
+metadata:
+  name: todo-mysql
+spec:
+  secretName: mysqlpwd
+  instances: 3                       # 3 MySQL replicas
+  router:
+    instances: 1                     # 1 MySQL Router for load balancing
+  tlsUseSelfSigned: true
+
+# Usage:
+# 1. First install the MySQL Operator:
+#    kubectl apply -f https://raw.githubusercontent.com/mysql/mysql-operator/trunk/deploy/deploy-crds.yaml
+#    kubectl apply -f https://raw.githubusercontent.com/mysql/mysql-operator/trunk/deploy/deploy-operator.yaml
+#
+# 2. Then apply this manifest:
+#    kubectl apply -f inno.yml
+#
+# 3. Watch the cluster start:
+#    kubectl get innodbcluster --watch

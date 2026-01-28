@@ -1,0 +1,90 @@
+# Complete MySQL setup with StorageClass, Secret, Service, and StatefulSet
+
+---
+# StorageClass
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: sc-local
+provisioner: k8s.io/minikube-hostpath
+parameters: {}
+reclaimPolicy: Delete
+volumeBindingMode: Immediate
+allowVolumeExpansion: false
+
+---
+# Secret (base64 encoded: password = octoberfest)
+apiVersion: v1
+kind: Secret
+metadata:
+  name: mysqlpwd
+data:
+  password: b2N0b2JlcmZlc3Q=
+
+---
+# Service (ClusterIP - internal access only)
+apiVersion: v1
+kind: Service
+metadata:
+  name: todo-mysql
+  labels:
+    app: todo-mysql
+spec:
+  type: ClusterIP
+  selector:
+    app: todo-mysql
+  ports:
+    - port: 3306
+      protocol: TCP
+  clusterIP: "None"    # Headless service for StatefulSet
+
+---
+# StatefulSet (manages stateful pods)
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: todo-mysql
+spec:
+  selector:
+    matchLabels:
+      app: todo-mysql
+  serviceName: todo-mysql
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: todo-mysql
+    spec:
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: todo-mysql
+          image: mysql:8
+          ports:
+            - containerPort: 3306
+              name: todo-mysql
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysqlpwd
+                  key: password
+            - name: MYSQL_DATABASE
+              value: "todo_db"
+          volumeMounts:
+            - mountPath: /var/lib/mysql
+              name: todo-volume
+  volumeClaimTemplates:
+    - metadata:
+        name: todo-volume
+      spec:
+        storageClassName: sc-local
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi
+
+# Usage:
+# kubectl apply -f todo-mysql.yml
+# kubectl get statefulset
+# kubectl get pods
+# kubectl exec --stdin --tty todo-mysql-0 -- /bin/bash

@@ -1,0 +1,23 @@
+# ClusterIP Service for API (Internal Only)
+# Backend service accessible only within the cluster
+
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: randomreads-api
+    env: prod
+    tier: backend
+  name: randomreads-api
+spec:
+  ports:
+    - port: 80
+      protocol: TCP
+      targetPort: 80
+  selector:
+    app: randomreads-api
+  type: ClusterIP
+
+# Usage:
+# kubectl apply -f api-service.yml
+# kubectl get services -l tier=backend

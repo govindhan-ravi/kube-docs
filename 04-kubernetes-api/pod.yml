@@ -1,0 +1,22 @@
+# Pod Manifest Example
+# This creates a simple NGINX pod
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-2
+  labels:
+    role: app
+    env: dev
+spec:
+  containers:
+    - name: web-server
+      image: nginx
+      ports:
+        - containerPort: 80
+
+# Usage:
+# kubectl apply -f pod.yml
+# kubectl get pods
+# kubectl port-forward pod/nginx-2 8000:80
+# kubectl delete pod nginx-2

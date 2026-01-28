@@ -1,0 +1,36 @@
+# Database Checker Deployment
+# Demonstrates mounting Secrets as volume files
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: 5min-dbcheck
+  name: 5min-dbcheck
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: 5min-dbcheck
+  template:
+    metadata:
+      labels:
+        app: 5min-dbcheck
+    spec:
+      containers:
+        - image: ericgregory/5min-dbcheck:latest
+          name: 5min-dbcheck
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: secrets
+              mountPath: "usr/src/app/secrets"   # Where secrets are mounted
+      volumes:
+        - name: secrets
+          secret:
+            secretName: mysqlpwd
+            defaultMode: 0400    # Read-only for owner
+
+# Usage:
+# kubectl apply -f 5min-dbcheck.yml
+# kubectl logs <pod-name>

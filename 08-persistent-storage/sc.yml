@@ -1,0 +1,16 @@
+# StorageClass for local Minikube storage
+# Defines how PersistentVolumes are dynamically provisioned
+
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: sc-local
+provisioner: k8s.io/minikube-hostpath   # Minikube-specific provisioner
+parameters: {}                          # Vendor-specific parameters
+reclaimPolicy: Delete                   # Delete PV when PVC is deleted
+volumeBindingMode: Immediate            # Create PV immediately
+allowVolumeExpansion: false             # Cannot resize after creation
+
+# Usage:
+# kubectl apply -f sc.yml
+# kubectl get sc

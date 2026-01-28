@@ -1,0 +1,19 @@
+# PersistentVolumeClaim - Request for storage
+# Used by pods to claim storage from a StorageClass
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: tododb-claim
+spec:
+  storageClassName: sc-local     # Reference to StorageClass
+  accessModes:
+    - ReadWriteOnce              # Only one node can access at a time
+  resources:
+    requests:
+      storage: 1Gi               # Request 1 GiB of storage
+
+# Usage:
+# kubectl apply -f pvc.yml
+# kubectl get pvc
+# kubectl get pv

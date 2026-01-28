@@ -1,0 +1,80 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Roboto', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 40px 20px;
+}
+
+.container {
+    max-width: 500px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+h1 {
+    font-size: 80px;
+    color: rgba(255, 255, 255, 0.2);
+    text-transform: lowercase;
+    font-weight: 100;
+    margin-bottom: 30px;
+}
+
+input[type="text"] {
+    width: 100%;
+    padding: 16px 20px;
+    font-size: 18px;
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    outline: none;
+    font-family: inherit;
+}
+
+input[type="text"]::placeholder {
+    color: #999;
+}
+
+#tasks_container {
+    max-width: 500px;
+    margin: 30px auto;
+}
+
+#item_style {
+    background: white;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ongoing {
+    color: #333;
+    font-size: 18px;
+}
+
+.completed {
+    color: #999;
+    text-decoration: line-through;
+    font-size: 18px;
+}
+
+#emoji {
+    text-decoration: none;
+    font-size: 20px;
+    margin-left: 10px;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+}
+
+#emoji:hover {
+    opacity: 1;
+}
